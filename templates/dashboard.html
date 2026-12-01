@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }} — Painel</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand small">{{ app_name }}</div>
+    <a class="logout" href="{{ url_for('logout') }}">SAIR</a>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <h2>Sessão</h2>
+      <div class="row"><span>Status</span><b class="ok">AUTORIZADO</b></div>
+      <div class="row"><span>Registro</span><b>{{ lic.record_id }}</b></div>
+      <div class="row"><span>Validade</span><b>{{ expiry_date }}</b></div>
+      <div class="row"><span>Tempo restante</span><b>{{ remaining }}</b></div>
+    </section>
+
+    <section class="card">
+      <h2>Configuração VLESS</h2>
+      {% if config.configured %}
+        <div class="row"><span>Servidor</span><b>{{ config.server }}:{{ config.port }}</b></div>
+        <div class="row"><span>SNI</span><b>{{ config.sni }}</b></div>
+        <div class="row"><span>Host</span><b>{{ config.host }}</b></div>
+        <div class="row"><span>Path</span><b>{{ config.path }}</b></div>
+        <div class="row"><span>UUID</span><b>{{ config.uuid }}</b></div>
+        <button onclick="copyText('{{ link }}')">COPIAR LINK VLESS</button>
+        <button class="ghost" onclick="copyText('{{ sub_url }}')">COPIAR URL DA SUBSCRIPTION</button>
+      {% else %}
+        <p class="warn">Servidor VLESS não configurado. Defina as variáveis de ambiente no GitHub/Render.</p>
+      {% endif %}
+    </section>
+
+    {% if qr %}
+    <section class="card center">
+      <h2>Importar por QR</h2>
+      <img class="qr" src="{{ qr }}" alt="QR VLESS">
+      <div class="hint">Escaneie no Hiddify / v2rayNG</div>
+    </section>
+    {% endif %}
+  </main>
+
+  <script>
+    function copyText(t){
+      navigator.clipboard.writeText(t).then(()=>alert('Copiado!'));
+    }
+  </script>
+</body>
+</html>
